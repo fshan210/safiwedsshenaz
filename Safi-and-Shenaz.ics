@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Muthali Family//Reception//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:safi-shenaz-20270121-113000@invite.local
+DTSTAMP:20261231T000000Z
+DTSTART:20270121T113000Z
+DTEND:20270121T143000Z
+SUMMARY:Safi Muthali & Shenaz R — Wedding Reception
+LOCATION:E.K. Nayanar Convention Center\, Puthussery\, Palakkad\,
+  Kerala\, India
+END:VEVENT
+END:VCALENDAR
