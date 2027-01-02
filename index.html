@@ -18,12 +18,12 @@
 <link rel="preload" href="art/ivory.webp" as="image">
 <link rel="preload" href="art/seal.webp" as="image">
 <link rel="preload" href="type/script.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="invitation.css">
+<link rel="stylesheet" href="invitation.css?v=3">
 <script>
  document.documentElement.classList.add('preparing');
  setTimeout(()=>document.documentElement.classList.remove('preparing'),4500);
 </script>
-<script defer src="invitation.js" onerror="document.documentElement.classList.remove('preparing')"></script>
+<script defer src="invitation.js?v=3" onerror="document.documentElement.classList.remove('preparing')"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -31,11 +31,21 @@
  <g id="rule"><use href="#star"/><path d="M-68 0H-15M15 0H68M-34 0l7-2 7 2-7 2ZM34 0l-7-2-7 2 7 2Z" fill="none" stroke="currentColor" stroke-width=".8"/><circle cx="-12" r="1" fill="currentColor"/><circle cx="12" r="1" fill="currentColor"/></g></defs>
 </svg>
 <button id="entrance" type="button" aria-label="Open Safi and Shenaz’s wedding reception invitation" hidden>
- <span class="leaf left"></span><span class="leaf right"></span>
- <span class="wax"><img alt="S &amp; S" width="500" height="500" src="art/seal.webp"></span>
+ <span class="door left"><span class="leaf"></span><span class="broken"></span></span>
+ <span class="door right"><span class="leaf"></span><span class="broken"></span></span>
+ <span class="wax"><img alt="S &amp; S" width="500" height="500" src="art/seal.webp">
+  <svg class="fracture" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke-linejoin="round">
+   <path class="fault" pathLength="1"/>
+   <path class="branch" pathLength="1" d="M48 39 41 36 40 32 34 30 M52 61 57 64 64 61 67 63"/>
+  </svg>
+ </span><span class="chips" aria-hidden="true"></span>
  <span class="tap">Tap the seal to open</span>
 </button>
 
+<audio id="music" preload="none" loop></audio>
+<button type="button" id="sound" hidden aria-label="Play music">
+ <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
+</button>
 <main id="story" tabindex="-1">
  <section id="sunset" aria-label="Safi and Shenaz">
   <button id="details" hidden aria-haspopup="dialog">All details</button>
@@ -55,7 +65,7 @@
    <h1><span class="ink">Safi</span> <span class="join">weds</span> <span class="ink">Shenaz</span></h1>
    <time datetime="2027-01-21">21 January 2027</time>
   </div>
-  <span class="explore" aria-hidden="true">Scroll to explore<svg width="16" height="8" viewBox="0 0 16 8"><path d="m1 1 7 6 7-6" fill="none" stroke="currentColor"/></svg></span>
+  <button type="button" class="explore" hidden data-next="family">Scroll down</button>
  </section>
  <section id="family" aria-label="Invitation from the groom’s family">
   <div class="sky" aria-hidden="true"><div class="cloud near"></div></div>
@@ -73,15 +83,17 @@
    <p class="address">Kannettumukku, Thycaud P&nbsp;O, Trivandrum</p></div>
    <svg class="orn" viewBox="-70 -11 140 22" aria-hidden="true"><use href="#rule"/></svg>
   </div>
+  <button type="button" class="explore" hidden data-next="portrait" aria-label="Scroll to the portrait"></button>
  </section>
  <figure id="portrait">
   <div class="dusk" aria-hidden="true"><div class="cloud far"></div></div>
   <div class="paint">
-   <img src="art/portrait.webp" loading="lazy" decoding="async" width="864" height="1152" alt="Shenaz on the left in a navy and gold lehenga and Safi on the right in his matching sherwani, holding a bouquet of roses together.">
+   <img src="art/portrait.webp?v=3" loading="lazy" decoding="async" width="1086" height="1448" alt="Shenaz in a maroon and gold lehenga and Safi in a cream sherwani holding red roses together.">
    <div class="lamps" aria-hidden="true"></div>
   </div>
   <div class="mist" aria-hidden="true"></div>
   <figcaption class="rise"><span class="ink">Safi &amp; Shenaz</span></figcaption>
+  <button type="button" class="explore" hidden data-next="reception">Reception details</button>
  </figure>
  <section id="reception" aria-label="When and where">
   <div class="scenery" aria-hidden="true"><div class="stars"></div><div class="cloud near"></div><div class="river"><div></div></div></div>
