@@ -5,13 +5,15 @@
   const readAgain=one('#read-again');
   let trigger=details;
   const intro=one('#sunset'), family=one('#family'), portrait=one('#portrait'), last=one('#reception');
-  const arch=one('.arch'), shore=one('.shore'), mist=one('.mist'), stars=one('.stars');
+  const arch=one('.arch'), shore=one('.shore'), paint=one('.paint');
   const calm=matchMedia('(prefers-reduced-motion: reduce)');
   let state='closed', origin=0, ticket=0, startY=0, lastY=0;
   const clamp=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>clamp(x)**2*(3-2*clamp(x));
   const groups=Array.from(story.querySelectorAll('.rise'));
   const scenes=[intro,family,portrait,last];
+  const sky=window.createSky?.(one('#heavens'),calm);
+  if(sky)body.classList.add('sky-ready');
   function render(){
     ticket=0;
     const y=scrollY,h=innerHeight,fast=Math.abs(y-lastY)>h*.42;
@@ -32,51 +34,85 @@
         el.classList.add('in');
       }
     });
-    if(calm.matches){arch.style.transform=shore.style.transform='';stars.style.opacity='1';return}
+    if(rects[2].top<h*.92||calm.matches)paint.classList.add('unveiled');
+    const fi=rects[1],po=rects[2],night=rects[3];
+    // Daylight stays above the reading area until the last family line moves up.
+    const times=[
+      [0,0],[fi.top+y,.245],[fi.bottom+y-h*.62,.415],
+      [fi.bottom+y-h*.10,.582],[po.top+y-h*.49,.716],
+      [po.top+y,.784],[po.bottom+y-h*.5,.915],[night.top+y,1]
+    ];
+    let time=0;
+    for(let i=1;i<times.length;i++){
+      const [a,v]=times[i-1],[b,u]=times[i];
+      if(y>=b){time=u;continue}
+      time=v+(u-v)*clamp((y-a)/Math.max(b-a,1));break
+    }
+    if(calm.matches)time=y<fi.bottom+y-.26*h?.19:y<night.top+y-.5*h?.78:1;
+    const titleY=one('.evening').getBoundingClientRect().top;
+    const clear=Math.min(innerWidth,h*.71,660)*.071+10;
+    const gapTop=Math.max(0,night.top);
+    const moonTop=gapTop+Math.min(h*.123,106,(titleY-gapTop)*.5,titleY-gapTop-clear);
+    sky?.(time,state!=='closed'&&!modal.open,moonTop);
+    if(calm.matches)return;
     arch.style.transform='translateY('+(-advance*9)+'%) scale('+(1+advance*.51)+')';
-    shore.style.transform='scale('+(1+advance*.12)+')';
-    intro.style.setProperty('--fade',smooth((y/rects[0].height-.04)/.7));
-    const reveal=smooth((h-rects[2].top)/(h*.58));
-    mist.style.setProperty('--veil',.88-.88*reveal);
-    mist.style.setProperty('--x',(-15+reveal*31)+'%');
-    mist.style.setProperty('--y',(-6+reveal*21)+'%');
-    stars.style.opacity=.35+.65*smooth((h-rects[3].top)/(.69*h));
+    shore.style.transform='scale('+(1+advance*.085)+')';
+    shore.style.opacity=1-smooth((y/rects[0].height-.25)/.69);
+    const show=smooth((h-po.top)/(h*.75));
+    paint.style.transform='translateY('+((1-show)*21)+'px) scale('+(1-(1-show)*.04)+')';
+    paint.style.opacity=.14+.86*smooth((h-po.top)/(h*.48));
   }
   function queue(){if(!ticket)ticket=requestAnimationFrame(render)}
-  // A single crack defines both mating edges, the hairline and the missing chips.
-  const seam=[[50,0],[48,8],[52,16],[49,22],[51,28],[46,33],[48,39],[45,43],[51,49],[49,56],[52,61],[49,67],[53,74],[50,79],[52,86],[48,93],[50,100]];
-  const fragments=[
-    {i:3,tip:[43,23],side:0,vx:-1.55,vy:-.6,spin:-385},
-    {i:8,tip:[56,45],side:1,vx:1.14,vy:-1.1,spin:490},
-    {i:12,tip:[44,74],side:0,vx:-.8,vy:.22,spin:275}
-  ];
-  const polygon=pts=>'polygon('+pts.map(([x,y])=>x+'% '+y+'%').join(',')+')';
-  one('.fault').setAttribute('d','M'+seam.map(p=>p.join(' ')).join(' L'));
-  const chips=fragments.map(f=>{
-    const p=document.createElement('i');
-    p.style.setProperty('--cut',polygon([seam[f.i-1],f.tip,seam[f.i]]));
-    p.style.transformOrigin=seam[f.i].map(v=>v+'%').join(' ');
-    one('.chips').append(p);return p;
-  });
-  for(const side of [0,1]){
-    const edge=seam.flatMap((pt,i)=>{
-      const f=fragments.find(f=>f.i===i&&f.side===side);
-      return f?[f.tip,pt]:[pt];
-    });
-    one(side?'.right .broken':'.left .broken').style.setProperty('--cut',polygon([[side*100,0],...edge,[side*100,100]]));
-  }
+  // A new fracture graph is built at every opening. The same points define
+  // the fault, the remaining wax and the fragments that detach from the rim.
+  const random=(lo,hi)=>lo+Math.random()*(hi-lo);
+  const polygon=points=>'polygon('+points.map(([x,y])=>x+'% '+y+'%').join(',')+')';
+  let lastDirection=Math.random()<.5?-1:1;
   function breakWax(){
     if(calm.matches||!cover.animate)return;
-    const size=one('.wax').offsetWidth;
-    // Small shards leave the stressed edge, then fall with constant downward acceleration.
-    chips.forEach((p,i)=>{
-      const f=fragments[i], g=size*32;
-      const frames=Array.from({length:41},(_,k)=>{
-        const t=k/40*.82;
-        return {transform:'translate('+size*f.vx*t+'px,'+(size*f.vy*t+.5*g*t*t)+'px) rotate('+f.spin*t+'deg)',opacity:k<39?1:0};
-      });
-      p.animate(frames,{duration:820,delay:460,easing:'linear'});
+    const size=one('.wax').offsetWidth, chips=one('.chips');
+    chips.replaceChildren();
+    const dir=lastDirection*=-1;
+    const bend=random(10,19)*(Math.random()<.5?-1:1);
+    const offset=random(19,31);
+    const ridge=Array.from({length:23},(_,i)=>{
+      const t=i/22, y=i===0?0:i===22?100:100*t+random(-1.3,1.3);
+      const bias=offset*(2*t-1)+bend*Math.sin(t*Math.PI)+4*Math.sin(t*12);
+      return [Math.max(17,Math.min(83,50+dir*bias+random(-4.8,4.8))),y];
     });
+    const pieces=[], edges=[[],[]], branches=[];
+    one('.fault').setAttribute('d','M'+ridge.map(p=>p.join(' ')).join(' L'));
+    const breaks=[4,8,12,17,20].map(n=>n+Math.floor(random(0,2)));
+    for(let i=0;i<ridge.length;i++){
+      const [x,y]=ridge[i], next=ridge[i+1];
+      edges.forEach(e=>e.push(ridge[i]));
+      if(!breaks.includes(i))continue;
+      const side=Math.random()<.5?0:1,sign=side?1:-1;
+      const radius=Math.sqrt(Math.max(0,47**2-(y-50)**2));
+      const span=Math.max(0,Math.min(i===12||i===13?16:10,radius-sign*(x-50)-1));
+      if(span<4)continue;
+      const tip=[x+sign*random(.63,1)*span,y+random(-2,2)];
+      const knee=[(next[0]+tip[0])*.5+sign*random(0,1.9),y+random(2,4)];
+      edges[side].push(tip,knee);
+      branches.push('M'+ridge[i]+'L'+tip+'L'+knee+'L'+next);
+      pieces.push({cut:[ridge[i],tip,knee,next],tip,vx:sign*random(.48,1.55),vy:random(-1.65,.14),spin:sign*random(165,560)});
+    }
+    one('.branch').setAttribute('d',branches.join(' '));
+    for(const side of [0,1]){
+      one(side?'.right .broken':'.left .broken').style.setProperty('--cut',polygon([[side*100,0],...edges[side],[side*100,100]]));
+    }
+    for(const f of pieces){
+      const chip=document.createElement('i');
+      chip.style.setProperty('--cut',polygon(f.cut));
+      chip.style.transformOrigin=f.tip.join('% ')+'%';
+      chips.append(chip);
+      const duration=Math.sqrt(2*(innerHeight*.7+size)/(size*32))+.14;
+      const frames=Array.from({length:37},(_,k)=>{
+        const t=k*duration/36;
+        return {transform:'translate('+size*f.vx*t+'px,'+size*(f.vy*t+16*t*t)+'px) rotate('+f.spin*t+'deg) rotateX('+f.spin*t*.72+'deg)',opacity:1};
+      });
+      chip.animate(frames,{duration:duration*1000,delay:460,easing:'linear'});
+    }
   }
 
   // A supplied track is enabled by setting the audio element's src in the HTML.
@@ -119,12 +155,13 @@
     if(state!=='closed')return;
     scrollTo(0,0);travelled=false;wheelPull=0;
     state='opening';body.classList.add('opening-now','play');
-    beginSound();breakWax();
+    beginSound();breakWax();queue();
     if(calm.matches)finish();else setTimeout(finish,2340);
   }
   function closeCover(){
     state='closed';root.classList.add('locked');body.classList.remove('play','moved','opening-now','returning');
     story.inert=true;details.hidden=true;cover.hidden=false;travelled=false;swipeY=null;
+    paint.classList.remove("unveiled");
     groups.forEach(g=>g.classList.remove('in','fast'));
     scrollTo(0,0);render();
   }
@@ -167,13 +204,30 @@
     if(!modal.open&&state==='open'&&scrollY<=1&&['Home','PageUp','ArrowUp'].includes(e.key))reseal(true);
   });
   replay.addEventListener('click',()=>reseal(false));
+  // Button travel has a measured duration. Native scrolling always wins.
+  let cruise=0;
+  function stopCruise(){cancelAnimationFrame(cruise);cruise=0}
+  for(const input of ['touchstart','wheel','keydown','pointerdown'])addEventListener(input,stopCruise,{passive:true});
+  function travel(target){
+    stopCruise();
+    const start=scrollY, distance=Math.min(target.getBoundingClientRect().top,root.scrollHeight-innerHeight-start);
+    if(calm.matches){scrollTo(0,start+distance);return}
+    const duration=target===portrait?2350:1450,from=performance.now();
+    function step(now){
+      if(state!=='open')return;
+      const u=clamp((now-from)/duration);
+      scrollTo(0,start+distance*smooth(u));
+      if(u<1)cruise=requestAnimationFrame(step);else cruise=0;
+    }
+    cruise=requestAnimationFrame(step);
+  }
   for(const button of story.querySelectorAll('[data-next]')){
     button.hidden=false;
     const target=document.getElementById(button.dataset.next);
     target.tabIndex=-1;
     button.addEventListener('click',()=>{
       target.focus({preventScroll:true});
-      target.scrollIntoView({block:'start',behavior:calm.matches?'instant':'smooth'});
+      travel(target);
     });
   }
   for(const selector of ['.prayer','.letter','.evening']){
@@ -183,10 +237,10 @@
   }
   for (const button of [details,readAgain]) button.addEventListener('click',()=>{
     trigger=button;
-    origin=scrollY;root.classList.add('reading');modal.showModal();modal.scrollTop=0;
+    origin=scrollY;root.classList.add('reading');modal.showModal();modal.scrollTop=0;queue();
   });
   modal.addEventListener('close',()=>{
-    root.classList.remove('reading');scrollTo(0,origin);trigger.focus({preventScroll:true});
+    root.classList.remove('reading');scrollTo(0,origin);trigger.focus({preventScroll:true});queue();
   });
   for(let i=1;i<=16;i++){
     const speck=document.createElement('i');
@@ -198,7 +252,7 @@
   cover.addEventListener('keydown',e=>{if(['ArrowDown','PageDown'].includes(e.key))enter()});
   addEventListener('scroll',queue,{passive:true});
   addEventListener('resize',queue);
-  document.addEventListener('visibilitychange',()=>body.classList.toggle('paused',document.hidden));
+  document.addEventListener('visibilitychange',()=>{body.classList.toggle('paused',document.hidden);queue()});
   if(window.ResizeObserver)new ResizeObserver(queue).observe(story);
   document.fonts.ready.then(queue);
   calm.addEventListener('change',()=>{if(calm.matches)finish();queue()});

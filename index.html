@@ -18,25 +18,28 @@
 <link rel="preload" href="art/ivory.webp" as="image">
 <link rel="preload" href="art/seal.webp" as="image">
 <link rel="preload" href="type/script.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="invitation.css?v=3">
+<link rel="stylesheet" href="invitation.css?v=4">
 <script>
  document.documentElement.classList.add('preparing');
  setTimeout(()=>document.documentElement.classList.remove('preparing'),4500);
 </script>
-<script defer src="invitation.js?v=3" onerror="document.documentElement.classList.remove('preparing')"></script>
+<script defer src="sky.js?v=4"></script>
+<script defer src="invitation.js?v=4" onerror="document.documentElement.classList.remove('preparing')"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <defs><g id="star"><path fill="currentColor" d="M0-10 1.8-4.3 7-7 4.3-1.8 10 0 4.3 1.8 7 7 1.8 4.3 0 10-1.8 4.3-7 7-4.3 1.8-10 0-4.3-1.8-7-7-1.8-4.3Z"/><circle r="1.8" fill="#fff0cc"/></g>
- <g id="rule"><use href="#star"/><path d="M-68 0H-15M15 0H68M-34 0l7-2 7 2-7 2ZM34 0l-7-2-7 2 7 2Z" fill="none" stroke="currentColor" stroke-width=".8"/><circle cx="-12" r="1" fill="currentColor"/><circle cx="12" r="1" fill="currentColor"/></g></defs>
+ <g id="rule"><use href="#star"/><path d="M-68 1Q-53-5-36 0C-16 7-22-8-31-3Q-40 2-15 0M68 1Q53-5 36 0C16 7 22-8 31-3Q40 2 15 0" fill="none" stroke="currentColor" stroke-width=".8"/><circle cx="-12" r="1" fill="currentColor"/><circle cx="12" r="1" fill="currentColor"/></g></defs>
 </svg>
 <button id="entrance" type="button" aria-label="Open Safi and Shenaz’s wedding reception invitation" hidden>
- <span class="door left"><span class="leaf"></span><span class="broken"></span></span>
- <span class="door right"><span class="leaf"></span><span class="broken"></span></span>
+ <span class="door left"><span class="leaf"></span></span>
+ <span class="door right"><span class="leaf"></span></span>
+ <span class="door left wax-plane"><span class="broken"></span></span>
+ <span class="door right wax-plane"><span class="broken"></span></span>
  <span class="wax"><img alt="S &amp; S" width="500" height="500" src="art/seal.webp">
   <svg class="fracture" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke-linejoin="round">
    <path class="fault" pathLength="1"/>
-   <path class="branch" pathLength="1" d="M48 39 41 36 40 32 34 30 M52 61 57 64 64 61 67 63"/>
+   <path class="branch" pathLength="1" />
   </svg>
  </span><span class="chips" aria-hidden="true"></span>
  <span class="tap">Tap the seal to open</span>
@@ -46,13 +49,13 @@
 <button type="button" id="sound" hidden aria-label="Play music">
  <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
 </button>
+<canvas id="heavens" aria-hidden="true"></canvas>
 <main id="story" tabindex="-1">
  <section id="sunset" aria-label="Safi and Shenaz">
   <button id="details" hidden aria-haspopup="dialog">All details</button>
   <div class="scenery" aria-hidden="true">
-   <div class="cloud far"></div><div class="cloud near"></div>
    <div class="shore"><div class="waterfront"></div></div>
-   <div class="arch"></div><div class="haze"></div>
+   <div class="arch"></div>
    <div class="butterfly"><svg viewBox="0 0 100 85"><defs><linearGradient id="silk"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#ceb790"/></linearGradient>
 <g id="single" stroke="#a77941" stroke-width="1.2" fill="url(#silk)"><path d="M50 44C32 65 10 48 4 16Q-1 -3 15 3Q46 12 50 44Z"/><path d="M50 43C41 39 9 44 19 64S47 76 50 43Z"/><path d="M50 45Q28 21 9 9M50 45Q29 33 13 33M49 45Q29 50 21 66M48 44Q40 65 34 74" fill="none" stroke-width=".55"/></g></defs>
 <g id="wing"><use class="wing" href="#single"/><g transform="translate(100 0) scale(-1 1)"><use class="wing second" href="#single"/></g></g>
@@ -68,7 +71,6 @@
   <button type="button" class="explore" hidden data-next="family">Scroll down</button>
  </section>
  <section id="family" aria-label="Invitation from the groom’s family">
-  <div class="sky" aria-hidden="true"><div class="cloud near"></div></div>
   <div class="letter">
    <svg class="orn" viewBox="-70 -11 140 22" aria-hidden="true"><use href="#rule"/></svg>
    <div class="rise"><h2 class="hosts">Muthali Koya &amp; Kamarneesa Muthali</h2>
@@ -86,17 +88,37 @@
   <button type="button" class="explore" hidden data-next="portrait" aria-label="Scroll to the portrait"></button>
  </section>
  <figure id="portrait">
-  <div class="dusk" aria-hidden="true"><div class="cloud far"></div></div>
   <div class="paint">
+   <svg class="tracery" viewBox="0 0 400 534" aria-hidden="true" fill="none">
+    <defs>
+      <linearGradient id="foil" x1="0" y1="0" x2="1" y2=".32"><stop stop-color="#b77638"/><stop offset=".22" stop-color="#ffdda0"/><stop offset=".52" stop-color="#fff0c5"/><stop offset=".73" stop-color="#c99052"/><stop offset="1" stop-color="#ffe9a6"/></linearGradient>
+      <path id="canopy" pathLength="1" d="M16 307C13 243 13 200 24 159Q30 137 49 126Q45 93 80 85Q87 53 127 56Q141 31 166 31Q186 30 200 9Q214 30 234 31Q259 31 273 56Q313 53 320 85Q355 93 351 126Q370 137 376 159C387 200 387 243 384 307"/>
+      <g id="chain" stroke="url(#foil)" stroke-width=".85">
+       <path d="M0 0V51M0 26l3 5-3 5-3-5zM0 49q-10 10 0 19 10-9 0-19Z"/>
+       <circle cy="16" r="1.5" fill="#f7d491"/><circle cy="58" r="2.4" fill="#fff1bd"/>
+      </g>
+    </defs>
+    <g stroke="url(#foil)" stroke-linecap="round">
+      <use class="trace" href="#canopy" stroke-width="1.35"/>
+      <use class="trace echo" href="#canopy" transform="translate(0 -6)" stroke-width=".6"/>
+      <path d="M174 42q14 3 26-13 12 16 26 13M186 46q7-1 14-9 7 8 14 9" stroke-width=".8"/>
+    </g>
+    <use href="#star" transform="translate(200 51) scale(.73)" color="#ffdb92"/>
+    <use href="#chain" transform="translate(48 127) scale(.8)"/>
+    <use href="#chain" transform="translate(352 127) scale(.8)"/>
+    <use href="#chain" transform="translate(28 153) scale(.56)"/>
+    <use href="#chain" transform="translate(372 153) scale(.56)"/>
+   </svg>
    <img src="art/portrait.webp?v=3" loading="lazy" decoding="async" width="1086" height="1448" alt="Shenaz in a maroon and gold lehenga and Safi in a cream sherwani holding red roses together.">
    <div class="lamps" aria-hidden="true"></div>
   </div>
-  <div class="mist" aria-hidden="true"></div>
-  <figcaption class="rise"><span class="ink">Safi &amp; Shenaz</span></figcaption>
+  <figcaption class="rise"><span class="ink">Safi &amp; Shenaz</span>
+   <svg class="flourish" viewBox="-95 -12 190 24" fill="none" aria-hidden="true"><path d="M-93 1C-64 3-44-10-26-7S-9 6-22 6C-44 6-34-7-17-2Q0 6 17-2C34-7 44 6 22 6C9 6 8-4 26-7S64 3 93 1" pathLength="1" stroke="currentColor"/></svg>
+  </figcaption>
   <button type="button" class="explore" hidden data-next="reception">Reception details</button>
  </figure>
  <section id="reception" aria-label="When and where">
-  <div class="scenery" aria-hidden="true"><div class="stars"></div><div class="cloud near"></div><div class="river"><div></div></div></div>
+  <div class="scenery" aria-hidden="true"><div class="river"><div></div></div></div>
   <div class="evening">
    <h2 class="caps rise">Wedding Reception</h2>
    <time datetime="2027-01-21" class="date rise"><span>Thursday<span class="sr">,</span></span> <strong>21</strong> <span>January <span>2027</span></span></time>
