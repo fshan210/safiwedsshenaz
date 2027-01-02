@@ -166,13 +166,12 @@ figcaption .ink{color:#ffedc5;font-size:clamp(2.65rem,12vw,4.7rem)}
 @media(max-width:22rem){.date{flex-direction:column}.date span span:not(.sr){display:inline}.date>span{width:auto}.actions{flex-direction:column;align-items:center}.actions a{width:min(100%,14rem)}}
 @media(min-width:661px){
  .arch{mask-image:linear-gradient(transparent,#000 14% 54%,transparent),linear-gradient(to right,transparent calc(50% - var(--width)*.5),#000 calc(50% - var(--width)*.34) calc(50% + var(--width)*.34),transparent calc(50% + var(--width)*.5))}
- .shore{background:url(art/pavilion-edge.webp) bottom center/auto calc(var(--width)*.523) repeat-x}
+ .shore:before{content:"";position:absolute;inset:auto 0 0;height:calc(var(--width)*.523);background:url(art/pavilion-edge.webp) center bottom/auto 100% repeat-x;mask-image:linear-gradient(transparent,#000 17%)}
  .river{background:url(art/night-edge.webp) bottom center/auto calc(var(--width)*.629) repeat-x}
  .waterfront,.river>div{mask-image:linear-gradient(transparent,black 15%),linear-gradient(to right,transparent calc(50% - var(--width)*.5),#000 calc(50% - var(--width)*.31) calc(50% + var(--width)*.31),transparent calc(50% + var(--width)*.5))}
 
  .arch,.waterfront,.river>div,.paint img{mask-composite:intersect}
  .shore,.river{mask-image:linear-gradient(transparent,#000 27%)}
- .shore{background-position:center bottom}
  .waterfront{mask-image:linear-gradient(transparent,black 15%),linear-gradient(to right,transparent calc(50% - var(--width)*.47),#000 calc(50% - var(--width)*.33) calc(50% + var(--width)*.33),transparent calc(50% + var(--width)*.47));mask-composite:intersect}
  .paint{width:min(111.5vw,620px)}
 }
